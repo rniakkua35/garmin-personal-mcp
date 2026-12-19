@@ -16,6 +16,8 @@ from .cache import cache_get, cache_put
 from .summarize import date_chunks, merge_chunks, readiness_signal, slim, summarize_recovery
 
 mcp = FastMCP("garmin-personal")
+# すべてのツールは読み取り専用（Garmin 側のデータを変えない）。クライアントが確認なしで呼べるように宣言する
+READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}
 
 
 # ---------------------------------------------------------------- 共通処理
@@ -110,7 +112,7 @@ def recovery_status(date: str | None = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- MCP ツール（すべて読み取り専用）
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_recovery_status(date: str | None = None) -> dict[str, Any]:
     """指定日（YYYY-MM-DD、既定は今日）のコンディション要約。
 
@@ -123,7 +125,7 @@ def get_recovery_status(date: str | None = None) -> dict[str, Any]:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_hrv(start_date: str, end_date: str, detail: bool = False) -> Any:
     """期間（YYYY-MM-DD）の夜間HRVの日次サマリー（前夜平均・7日平均・ステータス・基準帯）。"""
     try:
@@ -132,7 +134,7 @@ def get_hrv(start_date: str, end_date: str, detail: bool = False) -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_sleep(start_date: str, end_date: str, detail: bool = False) -> Any:
     """期間（YYYY-MM-DD）の睡眠の日次サマリー（睡眠時間・各段階・スコアなど）。"""
     try:
@@ -141,7 +143,7 @@ def get_sleep(start_date: str, end_date: str, detail: bool = False) -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_sleep_detail(date: str | None = None, detail: bool = False) -> Any:
     """指定日（既定は今日＝前夜）の睡眠の詳細。detail=True で夜間の時系列も含める。"""
     try:
@@ -151,7 +153,7 @@ def get_sleep_detail(date: str | None = None, detail: bool = False) -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_body_battery(start_date: str, end_date: str, detail: bool = False) -> Any:
     """期間（YYYY-MM-DD）の Body Battery の日次レポート（充電・消費など）。"""
     try:
@@ -160,7 +162,7 @@ def get_body_battery(start_date: str, end_date: str, detail: bool = False) -> An
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_daily_summaries(start_date: str, end_date: str, detail: bool = False) -> Any:
     """期間（YYYY-MM-DD）の日次サマリー（安静時心拍・ストレス・歩数・Body Battery など）。"""
     try:
@@ -169,7 +171,7 @@ def get_daily_summaries(start_date: str, end_date: str, detail: bool = False) ->
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_stress(start_date: str, end_date: str, detail: bool = False) -> Any:
     """期間（YYYY-MM-DD）のストレスの日次統計。"""
     try:
@@ -178,7 +180,7 @@ def get_stress(start_date: str, end_date: str, detail: bool = False) -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_vo2max(start_date: str, end_date: str, detail: bool = False) -> Any:
     """期間（YYYY-MM-DD）の VO2max の推移（Garmin が推定した値。ランニングは generic、自転車は cycling）。"""
     try:
@@ -187,7 +189,7 @@ def get_vo2max(start_date: str, end_date: str, detail: bool = False) -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def list_activities(start_date: str | None = None, end_date: str | None = None, limit: int = 20,
                     activity_type: str | None = None, detail: bool = False) -> Any:
     """Garmin のアクティビティ一覧（新しい順・最大100件）。トレーニング効果など Garmin 独自の値を含む場合がある。"""
@@ -204,7 +206,7 @@ def list_activities(start_date: str | None = None, end_date: str | None = None, 
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_activity(activity_id: int, detail: bool = False) -> Any:
     """Garmin のアクティビティ1件の詳細。"""
     try:
@@ -213,7 +215,7 @@ def get_activity(activity_id: int, detail: bool = False) -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_heart_rate_zones() -> Any:
     """Garmin に設定されている心拍ゾーン。"""
     try:
@@ -222,7 +224,7 @@ def get_heart_rate_zones() -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def get_profile_settings() -> Any:
     """Garmin のプロフィール設定（単位・身長・体重など）。"""
     try:
@@ -231,7 +233,7 @@ def get_profile_settings() -> Any:
         return _error(exc)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 def raw_get(path: str, params: dict[str, Any] | None = None, detail: bool = False) -> Any:
     """読み取り専用の探索用ツール。Personal API の任意の GET エンドポイントを呼ぶ。
 
