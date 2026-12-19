@@ -1,0 +1,14 @@
+# 資格情報・個人データはコミットしない
+.env
+data/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
